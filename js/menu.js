@@ -312,6 +312,11 @@
         return true;
       }
 
+      // In PLAYING state, movement/interaction keys belong to RobotPlayer
+      if (state === GAME_STATES.PLAYING) {
+        return false;
+      }
+
       if (buttons.length === 0) return false;
 
       if (key === "ArrowDown" || key === "ArrowRight" || key === "Tab") {
@@ -361,7 +366,7 @@
       }
     }
 
-    render(ctx, width, height) {
+    render(ctx, width, height, extras = null) {
       const { GAME_STATES } = AIRobotLab;
       const state = this.getState();
 
@@ -372,7 +377,7 @@
       } else if (state === GAME_STATES.LEVEL_SELECT) {
         this.renderLevelSelect(ctx, width, height);
       } else if (state === GAME_STATES.PLAYING) {
-        this.renderPlayingState(ctx, width, height);
+        this.renderPlayingState(ctx, width, height, extras);
       }
     }
 
@@ -572,8 +577,14 @@
       }
     }
 
-    renderPlayingState(ctx, width) {
+    renderPlayingState(ctx, width, height, extras = null) {
       const level = this.getSelectedLevel();
+      const player = extras && extras.player ? extras.player : null;
+      const labProps = extras && extras.labProps ? extras.labProps : [];
+      const playBounds =
+        extras && extras.playBounds
+          ? extras.playBounds
+          : { x: 48, y: 132, width: width - 96, height: 518 };
 
       // Top HUD bar
       AIRobotLab.drawGlassPanel(ctx, 44, 42, width - 88, 70, level.accent);
@@ -590,33 +601,112 @@
       ctx.fillText(`AI ROBOT LAB — ${level.name}`, 72, 90);
       ctx.restore();
 
-      // Center simulation staging bay
-      AIRobotLab.drawGlassPanel(ctx, 250, 148, 780, 470, level.accent);
-
-      this.previewRobot.render(ctx);
-
+      // Playable laboratory bay floor
       ctx.save();
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = '700 26px "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+      ctx.fillStyle = "rgba(8, 17, 34, 0.62)";
+      ctx.strokeStyle = level.accent;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(
+        playBounds.x,
+        playBounds.y,
+        playBounds.width,
+        playBounds.height,
+        14
+      );
+      ctx.fill();
+      ctx.stroke();
+
+      // Subtle chamber floor markings
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
+      ctx.lineWidth = 1;
+      for (
+        let gx = playBounds.x + 64;
+        gx < playBounds.x + playBounds.width;
+        gx += 64
+      ) {
+        ctx.beginPath();
+        ctx.moveTo(gx, playBounds.y + 8);
+        ctx.lineTo(gx, playBounds.y + playBounds.height - 8);
+        ctx.stroke();
+      }
+      for (
+        let gy = playBounds.y + 64;
+        gy < playBounds.y + playBounds.height;
+        gy += 64
+      ) {
+        ctx.beginPath();
+        ctx.moveTo(playBounds.x + 8, gy);
+        ctx.lineTo(playBounds.x + playBounds.width - 8, gy);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Static solid laboratory pillars (non-gameplay collision props)
+      for (const prop of labProps) {
+        this.renderLabProp(ctx, prop, level.accent);
+      }
+
+      // Animated Robot Player character
+      if (player) {
+        player.render(ctx);
+      }
+
+      // Bottom telemetry & controls bar
+      ctx.save();
+      const animLabel = player ? player.animState.toUpperCase() : "IDLE";
+      const posLabel = player
+        ? `${Math.round(player.x)}, ${Math.round(player.y)}`
+        : "0, 0";
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#67e8f9";
+      ctx.font = '600 13px "Consolas", "Courier New", monospace';
       ctx.fillText(
-        `${level.code}: ${level.name.toUpperCase()} INITIALIZED`,
-        width / 2,
-        544
+        `UNIT STATE: ${animLabel}  •  POS: (${posLabel})`,
+        56,
+        674
       );
 
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = '500 15px "Consolas", "Courier New", monospace';
+      ctx.textAlign = "right";
+      ctx.fillStyle = "rgba(148, 163, 184, 0.9)";
       ctx.fillText(
-        "Engine ready (Input + Physics/Collision online) • Press ESC for Main Menu",
-        width / 2,
-        580
+        "WASD / ARROWS: MOVE  •  SHIFT: RUN  •  SPACE / E: INTERACT  •  ESC: MENU",
+        width - 56,
+        674
       );
       ctx.restore();
 
       for (const btn of this.getActiveButtons()) {
         btn.render(ctx);
       }
+    }
+
+    renderLabProp(ctx, prop, accent) {
+      ctx.save();
+      ctx.fillStyle = "rgba(15, 29, 54, 0.92)";
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(prop.x, prop.y, prop.width, prop.height, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      // Glowing core strip on pillar
+      ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
+      ctx.fillRect(prop.x + 10, prop.y + 14, prop.width - 20, prop.height - 28);
+
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.arc(
+        prop.x + prop.width / 2,
+        prop.y + prop.height / 2,
+        7,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+      ctx.restore();
     }
 
     wrapText(ctx, text, x, y, maxWidth, lineHeight) {

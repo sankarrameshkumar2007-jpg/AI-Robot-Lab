@@ -135,6 +135,25 @@
       });
     }
 
+    playInteract() {
+      this.playTone({
+        frequency: 580,
+        endFrequency: 920,
+        duration: 0.075,
+        type: "triangle",
+        gain: 0.045,
+        delay: 0,
+      });
+      this.playTone({
+        frequency: 920,
+        endFrequency: 1180,
+        duration: 0.09,
+        type: "sine",
+        gain: 0.04,
+        delay: 0.055,
+      });
+    }
+
     playToggleOn() {
       this.playTone({
         frequency: 480,

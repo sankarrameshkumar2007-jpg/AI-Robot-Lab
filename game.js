@@ -5,9 +5,16 @@
   const CONFIG = AIRobotLab.CONFIG;
   const GAME_STATES = AIRobotLab.GAME_STATES;
 
+  const PLAY_BOUNDS = Object.freeze({
+    x: 48,
+    y: 132,
+    width: 1184,
+    height: 518,
+  });
+
   /**
    * Application coordinator for G0396 AI Robot Lab.
-   * Composes the reusable GameEngine while preserving all Phase 1 and Phase 2 APIs.
+   * Composes the reusable GameEngine while preserving all Phase 1, 2, and 3 APIs.
    */
   class CanvasRenderer {
     /**
@@ -35,6 +42,9 @@
       this.world = this.engine.world;
 
       this.selectedLevelId = AIRobotLab.LEVELS[0].id;
+      this.playBounds = PLAY_BOUNDS;
+      this.player = null;
+      this.labProps = [];
 
       // Modular UI & visual subsystems
       this.soundManager = new AIRobotLab.SoundManager();
@@ -100,8 +110,72 @@
       };
 
       for (const stateName of Object.values(GAME_STATES)) {
-        this.engine.registerState(stateName, sharedSceneHandler);
+        if (stateName === GAME_STATES.PLAYING) {
+          this.engine.registerState(stateName, {
+            ...sharedSceneHandler,
+            enter: () => {
+              sharedSceneHandler.enter();
+              this.initPlayingWorld();
+            },
+            exit: () => {
+              sharedSceneHandler.exit();
+              this.clearPlayingWorld();
+            },
+          });
+        } else {
+          this.engine.registerState(stateName, sharedSceneHandler);
+        }
       }
+    }
+
+    initPlayingWorld() {
+      this.world.clear();
+      this.world.setBounds(
+        this.playBounds.x,
+        this.playBounds.y,
+        this.playBounds.width,
+        this.playBounds.height
+      );
+
+      this.player = new AIRobotLab.RobotPlayer({
+        x: 612,
+        y: 356,
+        onInteract: () => this.soundManager.playInteract(),
+      });
+
+      this.labProps = [
+        new AIRobotLab.Entity({
+          id: "lab-pillar-left",
+          tag: "obstacle",
+          x: 112,
+          y: 336,
+          width: 60,
+          height: 110,
+          isStatic: true,
+          solid: true,
+        }),
+        new AIRobotLab.Entity({
+          id: "lab-pillar-right",
+          tag: "obstacle",
+          x: 1108,
+          y: 336,
+          width: 60,
+          height: 110,
+          isStatic: true,
+          solid: true,
+        }),
+      ];
+
+      this.world.addEntity(this.player);
+      for (const prop of this.labProps) {
+        this.world.addEntity(prop);
+      }
+    }
+
+    clearPlayingWorld() {
+      this.world.clear();
+      this.player = null;
+      this.labProps = [];
     }
 
     init() {
@@ -152,6 +226,12 @@
     update(dt) {
       this.labBackground.update(dt);
       this.menuController.update(dt);
+
+      if (this.state === GAME_STATES.PLAYING && this.player) {
+        this.player.applyInput(this.input, dt);
+        this.world.step(dt);
+        this.player.updateAnimation(dt);
+      }
     }
 
     /**
@@ -165,7 +245,11 @@
       this.drawBackground(ctx, logicalWidth, logicalHeight);
       this.drawLabGrid(ctx, logicalWidth, logicalHeight);
       this.labBackground.render(ctx);
-      this.menuController.render(ctx, logicalWidth, logicalHeight);
+      this.menuController.render(ctx, logicalWidth, logicalHeight, {
+        player: this.player,
+        labProps: this.labProps,
+        playBounds: this.playBounds,
+      });
       this.drawFrameOverlay(ctx, logicalWidth, logicalHeight);
     }
 
