@@ -48,6 +48,9 @@
 
       // Modular UI & visual subsystems
       this.soundManager = new AIRobotLab.SoundManager();
+      this.questionManager = new AIRobotLab.QuestionManager(
+        AIRobotLab.QUESTION_BANK
+      );
       this.labBackground = new AIRobotLab.LabBackground(
         this.logicalWidth,
         this.logicalHeight
@@ -129,6 +132,7 @@
     }
 
     initPlayingWorld() {
+      this.questionManager.reset();
       this.world.clear();
       this.world.setBounds(
         this.playBounds.x,
@@ -173,6 +177,7 @@
     }
 
     clearPlayingWorld() {
+      this.questionManager.reset();
       this.world.clear();
       this.player = null;
       this.labProps = [];
@@ -249,6 +254,9 @@
         player: this.player,
         labProps: this.labProps,
         playBounds: this.playBounds,
+        questionCount: this.questionManager.getRemainingCount({
+          level: this.selectedLevelId,
+        }),
       });
       this.drawFrameOverlay(ctx, logicalWidth, logicalHeight);
     }

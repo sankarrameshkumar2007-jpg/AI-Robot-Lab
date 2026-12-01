@@ -658,12 +658,16 @@
       const posLabel = player
         ? `${Math.round(player.x)}, ${Math.round(player.y)}`
         : "0, 0";
+      const qBankLabel =
+        extras && typeof extras.questionCount === "number"
+          ? `  •  Q-BANK: ${extras.questionCount} READY`
+          : "";
 
       ctx.textAlign = "left";
       ctx.fillStyle = "#67e8f9";
       ctx.font = '600 13px "Consolas", "Courier New", monospace';
       ctx.fillText(
-        `UNIT STATE: ${animLabel}  •  POS: (${posLabel})`,
+        `UNIT STATE: ${animLabel}  •  POS: (${posLabel})${qBankLabel}`,
         56,
         674
       );

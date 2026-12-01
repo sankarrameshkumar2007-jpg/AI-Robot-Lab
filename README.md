@@ -2,41 +2,43 @@
 
 A responsive 2D HTML5 Canvas game project built with HTML5, CSS3, and modular JavaScript.
 
-> **Current Milestone:** Phase 4 — Animated 2D Robot Player Character System (level questions and gameplay mechanics not implemented yet).
+> **Current Milestone:** Phase 5 — AI Question Database & QuestionManager System (level gameplay not implemented yet).
 
 ## Project Structure
 
 ```text
 .
-├── index.html          # Single-screen HTML5 entry point
-├── style.css           # Full-viewport responsive single-screen styling
-├── game.js             # Application coordinator composing GameEngine, PhysicsWorld, and RobotPlayer
+├── index.html              # Single-screen HTML5 entry point
+├── style.css               # Full-viewport responsive single-screen styling
+├── game.js                 # Application coordinator composing GameEngine, PhysicsWorld, RobotPlayer & QuestionManager
 ├── js/
-│   ├── config.js       # Shared configuration, colors, centralized states, and 5 planned levels
-│   ├── input.js        # Keyboard & pointer InputManager with logical canvas conversion
-│   ├── physics.js      # Reusable Entity, Collision (AABB/Circle/Bounds), and PhysicsWorld
-│   ├── engine.js       # Reusable GameEngine (rAF loop, update/render separation, state machine, 16:9 DPI scaling)
-│   ├── sound.js        # Procedural Web Audio synthesizer and Sound ON/OFF manager
-│   ├── background.js   # Futuristic AI lab backdrop (beams, racks, monitors, particles)
-│   ├── robot.js        # Cute animated laboratory mascot ("G0396-Bot") for menus
-│   ├── player.js       # Animated RobotPlayer character (idle, walk, run, interact)
-│   ├── ui.js           # Reusable glowing sci-fi buttons and glass panel helpers
-│   └── menu.js         # Main Menu, How To Play, 5-Sector Level Select, and Playing bay view
-├── assets/             # Directory for future sprites, audio, and UI assets
-└── README.md           # Project documentation
+│   ├── config.js           # Shared configuration, colors, centralized states, and 5 planned levels
+│   ├── input.js            # Keyboard & pointer InputManager with logical canvas conversion
+│   ├── physics.js          # Reusable Entity, Collision (AABB/Circle/Bounds), and PhysicsWorld
+│   ├── engine.js           # Reusable GameEngine (rAF loop, update/render separation, state machine, 16:9 DPI scaling)
+│   ├── sound.js            # Procedural Web Audio synthesizer and Sound ON/OFF manager
+│   ├── background.js       # Futuristic AI lab backdrop (beams, racks, monitors, particles)
+│   ├── robot.js            # Cute animated laboratory mascot ("G0396-Bot") for menus
+│   ├── player.js           # Animated RobotPlayer character (idle, walk, run, interact)
+│   ├── questions.js        # AI question database across all 5 levels & Easy/Medium/Hard difficulties
+│   ├── questionManager.js  # Reusable QuestionManager (random selection, answer check, tracking, reset, no duplicates)
+│   ├── ui.js               # Reusable glowing sci-fi buttons and glass panel helpers
+│   └── menu.js             # Main Menu, How To Play, 5-Sector Level Select, and Playing bay view
+├── assets/                 # Directory for future sprites, audio, and UI assets
+└── README.md               # Project documentation
 ```
 
 ## Features Implemented
 
-### Phase 1–3 (Preserved)
+### Phase 1–4 (Preserved)
 - **Responsive Single-Screen 16:9 Canvas** with high-DPI scaling and zero scrollbars.
 - **Futuristic AI Laboratory Main Menu** with `START GAME`, `HOW TO PLAY`, `LEVEL SELECT` (all 5 sectors), and `SOUND: ON/OFF`.
 - **Reusable `GameEngine`**, `InputManager`, and `PhysicsWorld` / `Collision` architecture.
+- **Animated `RobotPlayer`:** `WASD` / `Arrow` walking, `Shift` running, `Space` / `E` interaction, and solid boundary/pillar collisions.
 
-### Phase 4 (Robot Character System)
-- **Animated 2D Robot Player (`js/player.js`):** Extends `Entity` inside `PhysicsWorld` with procedural **idle**, **walking**, **running**, and **interaction** animations.
-- **Responsive Controls:** Move smoothly with `WASD` or `Arrow` keys, hold `Shift` to run (with thruster speed-trail particles), and press `Space` or `E` to trigger the holographic interaction animation & sound effect.
-- **Boundaries & Collision:** Robot stays strictly inside the laboratory chamber bounds and collides smoothly with static laboratory pillars via `PhysicsWorld`.
+### Phase 5 (AI Question System)
+- **Question Database (`js/questions.js`):** 30 curated AI questions covering AI Fundamentals, Data, Algorithms, Machine Learning, and Neural Networks across all 5 levels and Easy/Medium/Hard difficulties, each with 4 options and 1 correct answer.
+- **Reusable `QuestionManager` (`js/questionManager.js`):** Supports filtered queries, random selection without duplicates within a session, answer checking, score/accuracy tracking, and `reset()`.
 
 ## Running in a Browser
 
