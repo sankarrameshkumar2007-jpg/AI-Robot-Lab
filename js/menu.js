@@ -123,19 +123,26 @@
       ];
 
       const levelCards = LEVELS.map((level, index) => {
-        const col = index % 2;
-        const row = Math.floor(index / 2);
+        const isTopRow = index < 3;
+        const cardWidth = 276;
+        const cardHeight = 104;
+        const x = isTopRow
+          ? 206 + index * (cardWidth + 20)
+          : 352 + (index - 3) * (cardWidth + 24);
+        const y = isTopRow ? 250 : 376;
+
         return new AIRobotLab.UIButton({
           id: `level-${level.id}`,
-          label: `${level.code}: ${level.name.toUpperCase()}`,
+          label: level.name.toUpperCase(),
           sublabel: () => {
             const selected = this.getSelectedLevelId() === level.id;
-            return `${level.difficulty} • ${selected ? "SELECTED" : "CLICK TO SELECT"}`;
+            return `${level.code} • ${level.difficulty} • ${selected ? "SELECTED" : "SELECT"}`;
           },
-          x: 220 + col * 435,
-          y: 250 + row * 124,
-          width: 405,
-          height: 98,
+          x,
+          y,
+          width: cardWidth,
+          height: cardHeight,
+          fontSize: 17,
           accentColor: () =>
             this.getSelectedLevelId() === level.id ? "#34d399" : level.accent,
           primary: false,
@@ -601,7 +608,7 @@
       ctx.fillStyle = "#94a3b8";
       ctx.font = '500 15px "Consolas", "Courier New", monospace';
       ctx.fillText(
-        "Gameplay systems will be implemented in the next phase • Press ESC for Main Menu",
+        "Engine ready (Input + Physics/Collision online) • Press ESC for Main Menu",
         width / 2,
         580
       );

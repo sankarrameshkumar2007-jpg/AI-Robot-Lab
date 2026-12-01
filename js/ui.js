@@ -30,6 +30,7 @@
       this.height = options.height;
       this.accentColor = options.accentColor || "#38bdf8";
       this.primary = Boolean(options.primary);
+      this.fontSize = options.fontSize || (this.sublabel ? 20 : 19);
       this.onClick = options.onClick;
 
       this.hovered = false;
@@ -147,7 +148,7 @@
 
       if (sublabel) {
         ctx.textAlign = "left";
-        ctx.font = '700 20px "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+        ctx.font = `700 ${this.fontSize}px "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
         ctx.fillText(this.getLabel(), this.x + 28, cy - 8);
 
         ctx.fillStyle = accent;
@@ -155,7 +156,7 @@
         ctx.fillText(sublabel, this.x + 28, cy + 14);
       } else {
         ctx.textAlign = "center";
-        ctx.font = '700 19px "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+        ctx.font = `700 ${this.fontSize}px "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
         ctx.fillText(this.getLabel(), cx + 4, cy + 1);
       }
 

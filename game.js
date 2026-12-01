@@ -6,8 +6,8 @@
   const GAME_STATES = AIRobotLab.GAME_STATES;
 
   /**
-   * Core Canvas rendering system and game state coordinator for G0396 AI Robot Lab.
-   * Preserves all Phase 1 responsive 16:9 Canvas rendering, DPR scaling, and loop lifecycle.
+   * Application coordinator for G0396 AI Robot Lab.
+   * Composes the reusable GameEngine while preserving all Phase 1 and Phase 2 APIs.
    */
   class CanvasRenderer {
     /**
@@ -17,26 +17,26 @@
     constructor(canvas, container) {
       this.canvas = canvas;
       this.container = container;
-      this.ctx = canvas.getContext("2d");
 
-      if (!this.ctx) {
-        throw new Error("Unable to initialize 2D rendering context.");
-      }
+      this.engine = new AIRobotLab.GameEngine({
+        canvas,
+        container,
+        logicalWidth: CONFIG.LOGICAL_WIDTH,
+        logicalHeight: CONFIG.LOGICAL_HEIGHT,
+        maxDeltaSeconds: CONFIG.MAX_DELTA_SECONDS,
+        initialState: GAME_STATES.MENU,
+      });
 
-      this.logicalWidth = CONFIG.LOGICAL_WIDTH;
-      this.logicalHeight = CONFIG.LOGICAL_HEIGHT;
-      this.aspectRatio = this.logicalWidth / this.logicalHeight;
+      this.ctx = this.engine.ctx;
+      this.logicalWidth = this.engine.logicalWidth;
+      this.logicalHeight = this.engine.logicalHeight;
+      this.aspectRatio = this.engine.aspectRatio;
+      this.input = this.engine.input;
+      this.world = this.engine.world;
 
-      this.isRunning = false;
-      this.animationFrameId = null;
-      this.lastTimestamp = 0;
-      this.elapsedTime = 0;
-
-      // Game state
-      this.state = GAME_STATES.MENU;
       this.selectedLevelId = AIRobotLab.LEVELS[0].id;
 
-      // Modular subsystems
+      // Modular UI & visual subsystems
       this.soundManager = new AIRobotLab.SoundManager();
       this.labBackground = new AIRobotLab.LabBackground(
         this.logicalWidth,
@@ -50,185 +50,117 @@
         onSelectLevel: (levelId) => this.selectLevel(levelId),
       });
 
-      this.handleResize = this.resize.bind(this);
-      this.loop = this.loop.bind(this);
-      this.handlePointerMove = this.onPointerMove.bind(this);
-      this.handlePointerDown = this.onPointerDown.bind(this);
-      this.handlePointerUp = this.onPointerUp.bind(this);
-      this.handlePointerLeave = this.onPointerLeave.bind(this);
-      this.handleKeyDown = this.onKeyDown.bind(this);
+      this.registerEngineStates();
+    }
+
+    get state() {
+      return this.engine.getState();
+    }
+
+    get isRunning() {
+      return this.engine.isRunning;
+    }
+
+    get elapsedTime() {
+      return this.engine.elapsedTime;
+    }
+
+    registerEngineStates() {
+      const sharedSceneHandler = {
+        enter: () => {
+          this.menuController.resetInteractionState();
+          this.canvas.style.cursor = "default";
+        },
+        exit: () => {
+          this.menuController.resetInteractionState();
+          this.canvas.style.cursor = "default";
+        },
+        update: (dt) => {
+          this.update(dt);
+        },
+        render: (ctx) => {
+          this.render(ctx);
+        },
+        onPointerMove: (x, y) => {
+          const isHovering = this.menuController.handlePointerMove(x, y);
+          this.canvas.style.cursor = isHovering ? "pointer" : "default";
+        },
+        onPointerDown: (x, y) => {
+          this.menuController.handlePointerMove(x, y);
+          this.menuController.handlePointerDown(x, y);
+        },
+        onPointerUp: (x, y) => {
+          this.menuController.handlePointerUp(x, y);
+        },
+        onPointerLeave: () => {
+          this.menuController.resetInteractionState();
+          this.canvas.style.cursor = "default";
+        },
+        onKeyDown: (key) => this.menuController.handleKeyDown(key),
+      };
+
+      for (const stateName of Object.values(GAME_STATES)) {
+        this.engine.registerState(stateName, sharedSceneHandler);
+      }
     }
 
     init() {
-      this.resize();
-      window.addEventListener("resize", this.handleResize);
-      this.canvas.addEventListener("pointermove", this.handlePointerMove);
-      this.canvas.addEventListener("pointerdown", this.handlePointerDown);
-      window.addEventListener("pointerup", this.handlePointerUp);
-      this.canvas.addEventListener("pointerleave", this.handlePointerLeave);
-      window.addEventListener("keydown", this.handleKeyDown);
-      this.start();
+      this.engine.init();
     }
 
     setState(nextState) {
-      if (!Object.values(GAME_STATES).includes(nextState)) return;
-      if (this.state === nextState) return;
-      this.state = nextState;
-      this.menuController.resetInteractionState();
-      this.canvas.style.cursor = "default";
+      return this.engine.setState(nextState);
     }
 
     selectLevel(levelId) {
       const exists = AIRobotLab.LEVELS.some((lvl) => lvl.id === levelId);
       if (exists) {
         this.selectedLevelId = levelId;
+        return true;
       }
+      return false;
     }
 
     clientToLogical(clientX, clientY) {
-      const rect = this.canvas.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) {
-        return { x: -1, y: -1 };
-      }
-      return {
-        x: ((clientX - rect.left) / rect.width) * this.logicalWidth,
-        y: ((clientY - rect.top) / rect.height) * this.logicalHeight,
-      };
-    }
-
-    onPointerMove(event) {
-      const pos = this.clientToLogical(event.clientX, event.clientY);
-      const isHoveringButton = this.menuController.handlePointerMove(
-        pos.x,
-        pos.y
-      );
-      this.canvas.style.cursor = isHoveringButton ? "pointer" : "default";
-    }
-
-    onPointerDown(event) {
-      if (event.button !== 0 && event.pointerType === "mouse") return;
-      const pos = this.clientToLogical(event.clientX, event.clientY);
-      this.menuController.handlePointerMove(pos.x, pos.y);
-      this.menuController.handlePointerDown(pos.x, pos.y);
-    }
-
-    onPointerUp(event) {
-      const pos = this.clientToLogical(event.clientX, event.clientY);
-      this.menuController.handlePointerUp(pos.x, pos.y);
-    }
-
-    onPointerLeave() {
-      this.menuController.resetInteractionState();
-      this.canvas.style.cursor = "default";
-    }
-
-    onKeyDown(event) {
-      const handled = this.menuController.handleKeyDown(event.key);
-      if (handled) {
-        event.preventDefault();
-      }
+      return this.engine.clientToLogical(clientX, clientY);
     }
 
     resize() {
-      const containerStyles = window.getComputedStyle(this.container);
-      const horizontalPadding =
-        parseFloat(containerStyles.paddingLeft) +
-        parseFloat(containerStyles.paddingRight);
-      const verticalPadding =
-        parseFloat(containerStyles.paddingTop) +
-        parseFloat(containerStyles.paddingBottom);
-
-      const availableWidth = Math.max(
-        1,
-        this.container.clientWidth - horizontalPadding
-      );
-      const availableHeight = Math.max(
-        1,
-        this.container.clientHeight - verticalPadding
-      );
-
-      let displayWidth = availableWidth;
-      let displayHeight = displayWidth / this.aspectRatio;
-
-      if (displayHeight > availableHeight) {
-        displayHeight = availableHeight;
-        displayWidth = displayHeight * this.aspectRatio;
-      }
-
-      const cssWidth = Math.floor(displayWidth);
-      const cssHeight = Math.floor(displayHeight);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      this.canvas.style.width = `${cssWidth}px`;
-      this.canvas.style.height = `${cssHeight}px`;
-
-      this.canvas.width = Math.max(1, Math.floor(cssWidth * dpr));
-      this.canvas.height = Math.max(1, Math.floor(cssHeight * dpr));
-
-      const scaleX = this.canvas.width / this.logicalWidth;
-      const scaleY = this.canvas.height / this.logicalHeight;
-
-      this.ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
-      this.ctx.imageSmoothingEnabled = true;
+      this.engine.resize();
     }
 
     start() {
-      if (this.isRunning) return;
-      this.isRunning = true;
-      this.lastTimestamp = performance.now();
-      this.animationFrameId = window.requestAnimationFrame(this.loop);
+      this.engine.start();
     }
 
     stop() {
-      this.isRunning = false;
-      if (this.animationFrameId !== null) {
-        window.cancelAnimationFrame(this.animationFrameId);
-        this.animationFrameId = null;
-      }
+      this.engine.stop();
     }
 
     destroy() {
-      this.stop();
-      window.removeEventListener("resize", this.handleResize);
-      this.canvas.removeEventListener("pointermove", this.handlePointerMove);
-      this.canvas.removeEventListener("pointerdown", this.handlePointerDown);
-      window.removeEventListener("pointerup", this.handlePointerUp);
-      this.canvas.removeEventListener("pointerleave", this.handlePointerLeave);
-      window.removeEventListener("keydown", this.handleKeyDown);
+      this.engine.destroy();
     }
 
-    /**
-     * Main animation loop.
-     * @param {number} timestamp
-     */
     loop(timestamp) {
-      if (!this.isRunning) return;
-
-      const rawDelta = (timestamp - this.lastTimestamp) / 1000;
-      const dt = Math.min(Math.max(rawDelta, 0), CONFIG.MAX_DELTA_SECONDS);
-      this.lastTimestamp = timestamp;
-
-      this.update(dt);
-      this.render();
-
-      this.animationFrameId = window.requestAnimationFrame(this.loop);
+      this.engine.loop(timestamp);
     }
 
     /**
-     * Updates animated background, robot character, and active menu state.
+     * Pure frame update step (separated from render).
      * @param {number} dt
      */
     update(dt) {
-      this.elapsedTime += dt;
       this.labBackground.update(dt);
       this.menuController.update(dt);
     }
 
     /**
-     * Renders the responsive lab canvas shell and current game state screen.
+     * Pure frame render step (separated from update).
+     * @param {CanvasRenderingContext2D} [targetCtx]
      */
-    render() {
-      const { ctx, logicalWidth, logicalHeight } = this;
+    render(targetCtx) {
+      const ctx = targetCtx || this.ctx;
+      const { logicalWidth, logicalHeight } = this;
 
       this.drawBackground(ctx, logicalWidth, logicalHeight);
       this.drawLabGrid(ctx, logicalWidth, logicalHeight);

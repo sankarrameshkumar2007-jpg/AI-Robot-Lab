@@ -4,7 +4,7 @@
   const AIRobotLab = (window.AIRobotLab = window.AIRobotLab || {});
 
   /**
-   * Game states used across the application state machine.
+   * Centralized game states used across the engine state machine.
    */
   AIRobotLab.GAME_STATES = Object.freeze({
     MENU: "MAIN_MENU",
@@ -14,7 +14,7 @@
   });
 
   /**
-   * Level metadata for the Level Select screen and Playing preview state.
+   * All 5 planned laboratory levels.
    */
   AIRobotLab.LEVELS = Object.freeze([
     {
@@ -47,6 +47,15 @@
     {
       id: 4,
       code: "SECTOR 04",
+      name: "Neural Conduit",
+      difficulty: "ADVANCED",
+      description: "Navigate shifting energy conduits and synchronized relay gates.",
+      accent: "#fbbf24",
+      unlocked: true,
+    },
+    {
+      id: 5,
+      code: "SECTOR 05",
       name: "AI Override",
       difficulty: "EXPERT",
       description: "Stabilize the central neural core under high-alert protocols.",
@@ -56,7 +65,7 @@
   ]);
 
   /**
-   * Shared logical canvas configuration (preserves Phase 1 constants).
+   * Shared logical canvas configuration (preserves Phase 1 & Phase 2 constants).
    */
   AIRobotLab.CONFIG = Object.freeze({
     TITLE: "AI ROBOT LAB",

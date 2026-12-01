@@ -2,7 +2,7 @@
 
 A responsive 2D HTML5 Canvas game project built with HTML5, CSS3, and modular JavaScript.
 
-> **Current Milestone:** Phase 2 — Futuristic AI Laboratory Main Menu & State Navigation.
+> **Current Milestone:** Phase 3 — Complete Reusable Game Engine, Input, Physics/Collision Architecture & 5-Level Support (level gameplay not implemented yet).
 
 ## Project Structure
 
@@ -10,14 +10,17 @@ A responsive 2D HTML5 Canvas game project built with HTML5, CSS3, and modular Ja
 .
 ├── index.html          # Single-screen HTML5 entry point
 ├── style.css           # Full-viewport responsive single-screen styling
-├── game.js             # Core CanvasRenderer, DPI scaling, input routing, and state machine
+├── game.js             # Application coordinator composing GameEngine and scenes
 ├── js/
-│   ├── config.js       # Shared configuration, colors, game states, and level metadata
+│   ├── config.js       # Shared configuration, colors, centralized states, and 5 planned levels
+│   ├── input.js        # Keyboard & pointer InputManager with logical canvas conversion
+│   ├── physics.js      # Reusable Entity, Collision (AABB/Circle/Bounds), and PhysicsWorld
+│   ├── engine.js       # Reusable GameEngine (rAF loop, update/render separation, state machine, 16:9 DPI scaling)
 │   ├── sound.js        # Procedural Web Audio synthesizer and Sound ON/OFF manager
 │   ├── background.js   # Futuristic AI lab backdrop (beams, racks, monitors, particles)
 │   ├── robot.js        # Cute animated laboratory robot mascot ("G0396-Bot")
 │   ├── ui.js           # Reusable glowing sci-fi buttons and glass panel helpers
-│   └── menu.js         # Main Menu, How To Play, Level Select, and Playing preview states
+│   └── menu.js         # Main Menu, How To Play, 5-Sector Level Select, and Playing staging view
 ├── assets/             # Directory for future sprites, audio, and UI assets
 └── README.md           # Project documentation
 ```
@@ -27,18 +30,17 @@ A responsive 2D HTML5 Canvas game project built with HTML5, CSS3, and modular Ja
 ### Phase 1 (Preserved)
 - **Responsive Single-Screen Layout:** Full-viewport (`100vw × 100dvh`) centered container with no scrollbars.
 - **Logical 16:9 Canvas Coordinate Space:** Fixed `1280×720` virtual resolution fitted proportionally inside the viewport.
-- **High-DPI Rendering Support:** Scales the backing canvas buffer using `window.devicePixelRatio` (capped at `2`) for sharp lines and typography.
-- **`requestAnimationFrame` Render Loop:** Frame-rate-independent delta-time loop (`update(dt)` and `render()`).
+- **High-DPI Rendering Support:** Scales the backing canvas buffer using `window.devicePixelRatio` (capped at `2`).
 
-### Phase 2 (Main Menu)
-- **Futuristic AI Laboratory Main Menu:** Features glowing `"AI ROBOT LAB"` typography, overhead light beams, animated server racks, live waveform diagnostic monitors, scanner sweep, and floating particles.
-- **Cute Animated Robot Character:** Hovering robot mascot with blinking eyes, subtle pointer tracking, waving arm, pulsing antenna orb, and holographic platform.
-- **Functional Buttons & Connected Game States:**
-  - **START GAME** → Launches the `PLAYING` state for the selected sector.
-  - **HOW TO PLAY** → Opens the `HOW_TO_PLAY` briefing & controls screen.
-  - **LEVEL SELECT** → Opens `LEVEL_SELECT` to pick between Sectors 01–04 and launch.
-  - **SOUND: ON / OFF** → Toggles synthesized Web Audio UI sound effects in real time.
-- **Keyboard & Pointer Support:** Works with mouse/touch as well as `Arrow` keys, `Enter`/`Space`, `M` (mute), and `Esc` (return to menu).
+### Phase 2 (Preserved)
+- **Futuristic AI Laboratory Main Menu:** Glowing `"AI ROBOT LAB"` title, animated lab background, and cute hovering robot mascot.
+- **Interactive Menu Navigation:** `START GAME`, `HOW TO PLAY`, `LEVEL SELECT`, and `SOUND: ON/OFF` with procedural Web Audio feedback.
+
+### Phase 3 (Game Engine)
+- **Reusable `GameEngine` (`js/engine.js`):** Centralized state registry (`registerState`, `setState`, `getState`), `requestAnimationFrame` loop, and strictly separated `update(dt)` and `render()` steps.
+- **Keyboard & Pointer Input (`js/input.js`):** Tracks pressed/held/released keys, normalized WASD/Arrow movement vector, and converts browser client pointer coordinates to logical `1280×720` canvas coordinates.
+- **Movement & Collision Architecture (`js/physics.js`):** `Entity` kinematics (velocity, acceleration, friction, max speed), `Collision` primitives (AABB, Circle, Circle-AABB, Point, `clampToBounds`), and `PhysicsWorld` solid resolution & trigger overlaps.
+- **All 5 Planned Levels Supported (`js/config.js` & `js/menu.js`):** `SECTOR 01` (Calibration Bay), `SECTOR 02` (Laser Grid), `SECTOR 03` (Logic Core), `SECTOR 04` (Neural Conduit), and `SECTOR 05` (AI Override).
 
 ## Running in a Browser
 
