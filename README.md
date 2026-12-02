@@ -1,3 +1,9 @@
+## Future Improvements
+
+- Add more AI questions.
+- Add new laboratory levels.
+- Improve robot animations.
+- Add more interactive features.
 ## Project Structure
 
 - index.html – Main game page
