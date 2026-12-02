@@ -1,3 +1,10 @@
+## Game Controls
+
+- W / A / S / D: Move robot
+- Arrow Keys: Move robot
+- Shift: Run
+- E / Space: Interact with AI terminals
+- Escape: Pause and resume
 ## Project Overview
 
 AI Robot Lab is a 2D educational game built using HTML, CSS, and JavaScript.
