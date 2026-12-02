@@ -1,3 +1,10 @@
+## Technologies Used
+
+- HTML5
+- CSS3
+- JavaScript
+- Canvas API
+- Git and GitHub
 ## Game Controls
 
 - W / A / S / D: Move robot
