@@ -80,6 +80,10 @@
       }
       return true;
     }
+    takeDamage(amount = 10) {
+      this.health = Math.max(0, this.health - amount);
+      return this.health;
+    }
 
     /**
      * Reads keyboard input state and computes smooth target velocity.
