@@ -277,7 +277,10 @@
       ctx.fillStyle = "#1e293b";
       ctx.fillRect(centerX - 25, this.y - 15, 50, 6);
 
-      ctx.fillStyle = "#22c55e";
+      ctx.fillStyle =
+        this.health > 60 ? "#22c55e" :
+          this.health > 30 ? "#facc15" :
+            "#ef4444";
       ctx.fillRect(
         centerX - 25,
         this.y - 15,
