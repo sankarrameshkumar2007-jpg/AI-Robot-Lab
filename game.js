@@ -275,6 +275,9 @@
 
     clearPlayingWorld() {
       this.score = 0;
+      if (this.player) {
+        this.player.health = this.player.maxHealth;
+      }
       this.questionManager.reset();
       this.questionPanel.resetForNewPlaySession();
       this.world.clear();
