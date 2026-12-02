@@ -81,7 +81,8 @@
       return true;
     }
     takeDamage(amount = 10) {
-      heal(amount = 10) {
+      heal(amount = 10)
+      {
         this.health = Math.min(this.maxHealth, this.health + amount);
         return this.health;
       }
@@ -265,6 +266,14 @@
       ctx.fill();
       ctx.restore();
       // Robot health bar
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "10px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText(
+        `${Math.round(this.health)}%`,
+        centerX,
+        this.y - 20
+      );
       ctx.fillStyle = "#1e293b";
       ctx.fillRect(centerX - 25, this.y - 15, 50, 6);
 
