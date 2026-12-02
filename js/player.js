@@ -36,6 +36,8 @@
         friction: 0,
       });
 
+      this.health = 100;
+      this.maxHealth = 100;
       this.walkSpeed = options.walkSpeed ?? 245;
       this.runSpeed = options.runSpeed ?? 415;
       this.acceleration = options.acceleration ?? 2400;
@@ -254,6 +256,17 @@
       );
       ctx.fill();
       ctx.restore();
+      // Robot health bar
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(centerX - 25, this.y - 15, 50, 6);
+
+      ctx.fillStyle = "#22c55e";
+      ctx.fillRect(
+        centerX - 25,
+        this.y - 15,
+        50 * (this.health / this.maxHealth),
+        6
+      );
 
       // Interaction scan pulse on floor
       if (this.animState === INTERACT) {
