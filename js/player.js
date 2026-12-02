@@ -81,6 +81,10 @@
       return true;
     }
     takeDamage(amount = 10) {
+      heal(amount = 10) {
+        this.health = Math.min(this.maxHealth, this.health + amount);
+        return this.health;
+      }
       this.health = Math.max(0, this.health - amount);
       return this.health;
     }
