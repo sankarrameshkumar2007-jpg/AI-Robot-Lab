@@ -1,3 +1,8 @@
+## Installation
+
+1. Clone the GitHub repository.
+2. Open the project folder.
+3. Open index.html in a browser.
 ## Technologies Used
 
 - HTML5
