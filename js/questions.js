@@ -320,12 +320,12 @@
       difficulty: EASY,
       prompt: "Which type of machine learning trains a model using labeled input-output pairs?",
       options: [
-        "Supervised learning",
         "Unsupervised learning",
         "Random initialization",
+        "Supervised learning",
         "Static hardcoding",
       ],
-      correctIndex: 0,
+      correctIndex: 2,
       explanation: "Supervised learning learns a mapping from inputs to known target labels.",
     },
     {
@@ -335,12 +335,12 @@
       difficulty: EASY,
       prompt: "In reinforcement learning, how does an agent learn which actions are good?",
       options: [
-        "By receiving rewards or penalties from its environment",
         "By reading HTML documentation",
-        "By copying pixel colors blindly",
+        "By receiving rewards or penalties from its environment",
         "By never taking any action",
+        "By copying pixel colors blindly",
       ],
-      correctIndex: 0,
+      correctIndex: 1,
       explanation: "Reinforcement learning agents optimize a policy to maximize cumulative reward over time.",
     },
     {
@@ -350,12 +350,12 @@
       difficulty: MEDIUM,
       prompt: "What is the main difference between classification and regression?",
       options: [
-        "Classification predicts discrete categories; regression predicts continuous numbers",
         "Regression only works on text files",
         "Classification cannot use training data",
         "There is no difference between them",
+        "Classification predicts discrete categories; regression predicts continuous numbers",
       ],
-      correctIndex: 0,
+      correctIndex: 3,
       explanation: "Classification assigns class labels, while regression estimates continuous numerical quantities.",
     },
     {
@@ -365,12 +365,12 @@
       difficulty: MEDIUM,
       prompt: "What does 'overfitting' mean in machine learning?",
       options: [
-        "The model memorizes training noise and performs poorly on new unseen data",
         "The model file is larger than 1 megabyte",
-        "The dataset has too few columns to open",
         "The computer CPU reaches 100% usage",
+        "The model memorizes training noise and performs poorly on new unseen data",
+        "The dataset has too few columns to open",
       ],
-      correctIndex: 0,
+      correctIndex: 2,
       explanation: "An overfit model fits training quirks too tightly instead of learning generalizable patterns.",
     },
     {
@@ -380,12 +380,12 @@
       difficulty: HARD,
       prompt: "What does K-Means clustering try to minimize during unsupervised learning?",
       options: [
+        "The frame rate of a browser canvas",
         "Within-cluster sum of squared distances to each cluster centroid",
         "The number of characters in feature names",
-        "The frame rate of a browser canvas",
         "The size of the learning rate",
       ],
-      correctIndex: 0,
+      correctIndex: 1,
       explanation: "K-Means partitions points into k clusters by minimizing squared distance to each cluster's centroid.",
     },
     {
@@ -395,12 +395,12 @@
       difficulty: HARD,
       prompt: "What is the purpose of L2 regularization (weight decay) during training?",
       options: [
-        "To penalize large weights and reduce overfitting",
         "To increase the number of hidden layers automatically",
         "To remove all activation functions",
         "To double the learning rate every epoch",
+        "To penalize large weights and reduce overfitting",
       ],
-      correctIndex: 0,
+      correctIndex: 3,
       explanation: "Regularization discourages overly complex weights, improving generalization on unseen data.",
     },
 
@@ -414,12 +414,12 @@
       difficulty: EASY,
       prompt: "What is an artificial neuron (perceptron) modeled after?",
       options: [
-        "A biological neuron in the brain",
         "A mechanical gear in a clock",
+        "A biological neuron in the brain",
         "A magnetic compass needle",
         "A fiber-optic router cable",
       ],
-      correctIndex: 0,
+      correctIndex: 1,
       explanation: "Artificial neurons take weighted inputs, sum them, and apply an activation function.",
     },
     {
@@ -429,12 +429,12 @@
       difficulty: EASY,
       prompt: "In a neural network, what do 'weights' represent?",
       options: [
-        "Learnable parameters controlling the strength of connections between neurons",
-        "The physical mass of the server rack",
         "The font size of output labels",
         "The refresh rate of the display",
+        "The physical mass of the server rack",
+        "Learnable parameters controlling the strength of connections between neurons",
       ],
-      correctIndex: 0,
+      correctIndex: 3,
       explanation: "Weights scale incoming signals and are adjusted during training to reduce prediction error.",
     },
     {
@@ -444,12 +444,12 @@
       difficulty: MEDIUM,
       prompt: "Why are non-linear activation functions like ReLU essential in deep neural networks?",
       options: [
-        "They allow the network to learn complex non-linear patterns across layers",
         "They reduce monitor power consumption",
         "They convert floating-point numbers into integers",
+        "They allow the network to learn complex non-linear patterns across layers",
         "They prevent datasets from being saved",
       ],
-      correctIndex: 0,
+      correctIndex: 2,
       explanation: "Without non-linear activations, stacked layers collapse into a single linear transformation.",
     },
     {
@@ -459,12 +459,12 @@
       difficulty: MEDIUM,
       prompt: "What role does a loss function play when training a neural network?",
       options: [
-        "It measures how far the network's predictions are from the target values",
         "It deletes corrupted rows from memory",
+        "It measures how far the network's predictions are from the target values",
         "It renders 2D sprites onto a canvas",
         "It encrypts model checkpoints",
       ],
-      correctIndex: 0,
+      correctIndex: 1,
       explanation: "The loss function quantifies error so optimization algorithms can adjust weights to minimize it.",
     },
     {
@@ -474,12 +474,12 @@
       difficulty: HARD,
       prompt: "How does backpropagation work in a neural network?",
       options: [
-        "It applies the chain rule backward from the loss to compute gradients for each weight",
-        "It runs inference twice in reverse alphabetical order",
         "It randomly resets weights after every batch",
+        "It runs inference twice in reverse alphabetical order",
         "It skips the output layer during training",
+        "It applies the chain rule backward from the loss to compute gradients for each weight",
       ],
-      correctIndex: 0,
+      correctIndex: 3,
       explanation: "Backpropagation efficiently computes partial derivatives of the loss with respect to all weights.",
     },
     {
@@ -489,12 +489,12 @@
       difficulty: HARD,
       prompt: "What happens if the learning rate in gradient descent is set much too high?",
       options: [
-        "Updates can overshoot the minimum and cause training loss to diverge",
         "The model immediately reaches 100% accuracy in zero steps",
         "The activation function turns into a sorting algorithm",
+        "Updates can overshoot the minimum and cause training loss to diverge",
         "All weights permanently freeze at zero",
       ],
-      correctIndex: 0,
+      correctIndex: 2,
       explanation: "An overly large learning rate causes gradient steps to bounce past or away from the optimum.",
     },
   ]);

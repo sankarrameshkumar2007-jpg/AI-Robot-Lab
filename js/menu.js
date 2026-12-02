@@ -581,6 +581,24 @@
       const level = this.getSelectedLevel();
       const player = extras && extras.player ? extras.player : null;
       const labProps = extras && extras.labProps ? extras.labProps : [];
+      const questionStations =
+        extras && extras.questionStations ? extras.questionStations : [];
+      const questionPanel =
+        extras && extras.questionPanel ? extras.questionPanel : null;
+      const score = extras && typeof extras.score === "number" ? extras.score : 0;
+      const answeredCount =
+        extras && typeof extras.answeredCount === "number"
+          ? extras.answeredCount
+          : 0;
+      const remainingCount =
+        extras && typeof extras.remainingCount === "number"
+          ? extras.remainingCount
+          : extras && typeof extras.questionCount === "number"
+            ? extras.questionCount
+            : 0;
+      const allCompleted =
+        remainingCount === 0 &&
+        (!questionPanel || !questionPanel.currentQuestion);
       const playBounds =
         extras && extras.playBounds
           ? extras.playBounds
@@ -599,6 +617,20 @@
       ctx.fillStyle = "#f8fafc";
       ctx.font = '700 22px "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
       ctx.fillText(`AI ROBOT LAB — ${level.name}`, 72, 90);
+
+      // Center HUD score & progress readout
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#34d399";
+      ctx.font = '700 15px "Consolas", "Courier New", monospace';
+      ctx.fillText(`SCORE: ${score}`, 642, 63);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = '600 13px "Consolas", "Courier New", monospace';
+      ctx.fillText(
+        `ANSWERED: ${answeredCount}  •  REMAINING: ${remainingCount}`,
+        642,
+        89
+      );
       ctx.restore();
 
       // Playable laboratory bay floor
@@ -647,6 +679,11 @@
         this.renderLabProp(ctx, prop, level.accent);
       }
 
+      // Interactive AI Question Stations
+      for (const station of questionStations) {
+        station.render(ctx, allCompleted);
+      }
+
       // Animated Robot Player character
       if (player) {
         player.render(ctx);
@@ -658,24 +695,23 @@
       const posLabel = player
         ? `${Math.round(player.x)}, ${Math.round(player.y)}`
         : "0, 0";
-      const qBankLabel =
-        extras && typeof extras.questionCount === "number"
-          ? `  •  Q-BANK: ${extras.questionCount} READY`
-          : "";
+      const nearAnyStation = questionStations.some((s) => s.isPlayerNearby);
 
       ctx.textAlign = "left";
       ctx.fillStyle = "#67e8f9";
       ctx.font = '600 13px "Consolas", "Courier New", monospace';
       ctx.fillText(
-        `UNIT STATE: ${animLabel}  •  POS: (${posLabel})${qBankLabel}`,
+        `UNIT STATE: ${animLabel}  •  POS: (${posLabel})  •  SCORE: ${score}`,
         56,
         674
       );
 
       ctx.textAlign = "right";
-      ctx.fillStyle = "rgba(148, 163, 184, 0.9)";
+      ctx.fillStyle = nearAnyStation ? "#34d399" : "rgba(148, 163, 184, 0.9)";
       ctx.fillText(
-        "WASD / ARROWS: MOVE  •  SHIFT: RUN  •  SPACE / E: INTERACT  •  ESC: MENU",
+        nearAnyStation
+          ? "NEAR AI TERMINAL — PRESS [E] OR [SPACE] TO INTERACT"
+          : "WASD / ARROWS: MOVE  •  SHIFT: RUN  •  E / SPACE: INTERACT  •  ESC: MENU",
         width - 56,
         674
       );
@@ -683,6 +719,10 @@
 
       for (const btn of this.getActiveButtons()) {
         btn.render(ctx);
+      }
+
+      if (questionPanel && questionPanel.isOpen) {
+        questionPanel.render(ctx, width, height);
       }
     }
 

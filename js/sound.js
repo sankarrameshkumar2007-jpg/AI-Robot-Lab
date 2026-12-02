@@ -154,6 +154,64 @@
       });
     }
 
+    playPanelOpen() {
+      this.playTone({
+        frequency: 420,
+        endFrequency: 780,
+        duration: 0.1,
+        type: "sine",
+        gain: 0.045,
+      });
+    }
+
+    playPanelClose() {
+      this.playTone({
+        frequency: 620,
+        endFrequency: 340,
+        duration: 0.09,
+        type: "sine",
+        gain: 0.04,
+      });
+    }
+
+    playCorrect() {
+      this.playTone({
+        frequency: 523.25,
+        endFrequency: 659.25,
+        duration: 0.09,
+        type: "triangle",
+        gain: 0.055,
+        delay: 0,
+      });
+      this.playTone({
+        frequency: 659.25,
+        endFrequency: 1046.5,
+        duration: 0.14,
+        type: "sine",
+        gain: 0.06,
+        delay: 0.07,
+      });
+    }
+
+    playIncorrect() {
+      this.playTone({
+        frequency: 340,
+        endFrequency: 240,
+        duration: 0.11,
+        type: "sawtooth",
+        gain: 0.035,
+        delay: 0,
+      });
+      this.playTone({
+        frequency: 240,
+        endFrequency: 170,
+        duration: 0.13,
+        type: "triangle",
+        gain: 0.04,
+        delay: 0.09,
+      });
+    }
+
     playToggleOn() {
       this.playTone({
         frequency: 480,

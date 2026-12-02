@@ -45,12 +45,27 @@
       this.playBounds = PLAY_BOUNDS;
       this.player = null;
       this.labProps = [];
+      this.questionStations = [];
+      this.score = 0;
 
       // Modular UI & visual subsystems
       this.soundManager = new AIRobotLab.SoundManager();
       this.questionManager = new AIRobotLab.QuestionManager(
         AIRobotLab.QUESTION_BANK
       );
+      this.questionPanel = new AIRobotLab.QuestionPanel({
+        questionManager: this.questionManager,
+        soundManager: this.soundManager,
+        getLevelId: () => this.selectedLevelId,
+        getScore: () => this.score,
+        onScoreAdd: (points) => {
+          this.score += points;
+        },
+        onResetSession: () => {
+          this.score = 0;
+          this.questionManager.reset();
+        },
+      });
       this.labBackground = new AIRobotLab.LabBackground(
         this.logicalWidth,
         this.logicalHeight
@@ -124,6 +139,67 @@
               sharedSceneHandler.exit();
               this.clearPlayingWorld();
             },
+            onPointerMove: (x, y) => {
+              if (this.questionPanel.isOpen) {
+                const panelHover = this.questionPanel.handlePointerMove(x, y);
+                const hudHover =
+                  y < 124 ? this.menuController.handlePointerMove(x, y) : false;
+                this.canvas.style.cursor =
+                  panelHover || hudHover ? "pointer" : "default";
+                return;
+              }
+              sharedSceneHandler.onPointerMove(x, y);
+            },
+            onPointerDown: (x, y) => {
+              if (this.questionPanel.isOpen) {
+                this.questionPanel.handlePointerMove(x, y);
+                if (y < 124) {
+                  this.menuController.handlePointerMove(x, y);
+                  this.menuController.handlePointerDown(x, y);
+                } else {
+                  this.questionPanel.handlePointerDown(x, y);
+                }
+                return;
+              }
+              sharedSceneHandler.onPointerDown(x, y);
+            },
+            onPointerUp: (x, y) => {
+              if (this.questionPanel.isOpen) {
+                const handled = this.questionPanel.handlePointerUp(x, y);
+                if (!handled && y < 124) {
+                  this.menuController.handlePointerUp(x, y);
+                }
+                return;
+              }
+              sharedSceneHandler.onPointerUp(x, y);
+            },
+            onPointerLeave: () => {
+              this.questionPanel.resetButtonStates();
+              sharedSceneHandler.onPointerLeave();
+            },
+            onKeyDown: (key, event) => {
+              if (this.questionPanel.isOpen) {
+                if (key === "m" || key === "M") {
+                  this.soundManager.toggle();
+                  return true;
+                }
+                return this.questionPanel.handleKeyDown(key);
+              }
+
+              if (
+                (key === "e" || key === "E" || key === " ") &&
+                !(event && event.repeat)
+              ) {
+                const nearby = this.getNearbyStation();
+                if (nearby && this.player) {
+                  this.player.triggerInteract();
+                  this.questionPanel.open(nearby);
+                  return true;
+                }
+              }
+
+              return sharedSceneHandler.onKeyDown(key);
+            },
           });
         } else {
           this.engine.registerState(stateName, sharedSceneHandler);
@@ -131,8 +207,19 @@
       }
     }
 
+    getNearbyStation() {
+      if (!this.player) return null;
+      return (
+        this.questionStations.find((station) =>
+          station.isPlayerNear(this.player)
+        ) || null
+      );
+    }
+
     initPlayingWorld() {
+      this.score = 0;
       this.questionManager.reset();
+      this.questionPanel.resetForNewPlaySession();
       this.world.clear();
       this.world.setBounds(
         this.playBounds.x,
@@ -141,46 +228,54 @@
         this.playBounds.height
       );
 
+      const level =
+        AIRobotLab.LEVELS.find((lvl) => lvl.id === this.selectedLevelId) ||
+        AIRobotLab.LEVELS[0];
+
       this.player = new AIRobotLab.RobotPlayer({
         x: 612,
         y: 356,
         onInteract: () => this.soundManager.playInteract(),
       });
 
-      this.labProps = [
-        new AIRobotLab.Entity({
-          id: "lab-pillar-left",
-          tag: "obstacle",
-          x: 112,
-          y: 336,
-          width: 60,
-          height: 110,
-          isStatic: true,
-          solid: true,
+      this.labProps = [];
+      this.questionStations = [
+        new AIRobotLab.QuestionStation({
+          id: "station-alpha",
+          label: "AI TERMINAL A",
+          x: 180,
+          y: 334,
+          width: 68,
+          height: 104,
+          interactionRange: 122,
+          accentColor: level.accent,
         }),
-        new AIRobotLab.Entity({
-          id: "lab-pillar-right",
-          tag: "obstacle",
-          x: 1108,
-          y: 336,
-          width: 60,
-          height: 110,
-          isStatic: true,
-          solid: true,
+        new AIRobotLab.QuestionStation({
+          id: "station-beta",
+          label: "AI TERMINAL B",
+          x: 1032,
+          y: 334,
+          width: 68,
+          height: 104,
+          interactionRange: 122,
+          accentColor: level.accent,
         }),
       ];
 
       this.world.addEntity(this.player);
-      for (const prop of this.labProps) {
-        this.world.addEntity(prop);
+      for (const station of this.questionStations) {
+        this.world.addEntity(station);
       }
     }
 
     clearPlayingWorld() {
+      this.score = 0;
       this.questionManager.reset();
+      this.questionPanel.resetForNewPlaySession();
       this.world.clear();
       this.player = null;
       this.labProps = [];
+      this.questionStations = [];
     }
 
     init() {
@@ -233,9 +328,20 @@
       this.menuController.update(dt);
 
       if (this.state === GAME_STATES.PLAYING && this.player) {
-        this.player.applyInput(this.input, dt);
-        this.world.step(dt);
-        this.player.updateAnimation(dt);
+        for (const station of this.questionStations) {
+          station.updateProximity(this.player, dt);
+        }
+
+        if (this.questionPanel.isOpen) {
+          this.player.vx = 0;
+          this.player.vy = 0;
+          this.player.updateAnimation(dt);
+          this.questionPanel.update(dt);
+        } else {
+          this.player.applyInput(this.input, dt);
+          this.world.step(dt);
+          this.player.updateAnimation(dt);
+        }
       }
     }
 
@@ -246,6 +352,10 @@
     render(targetCtx) {
       const ctx = targetCtx || this.ctx;
       const { logicalWidth, logicalHeight } = this;
+      const remainingCount = this.questionManager.getRemainingCount({
+        level: this.selectedLevelId,
+      });
+      const stats = this.questionManager.getStats();
 
       this.drawBackground(ctx, logicalWidth, logicalHeight);
       this.drawLabGrid(ctx, logicalWidth, logicalHeight);
@@ -253,10 +363,13 @@
       this.menuController.render(ctx, logicalWidth, logicalHeight, {
         player: this.player,
         labProps: this.labProps,
+        questionStations: this.questionStations,
         playBounds: this.playBounds,
-        questionCount: this.questionManager.getRemainingCount({
-          level: this.selectedLevelId,
-        }),
+        score: this.score,
+        answeredCount: stats.answeredCount,
+        remainingCount,
+        questionCount: remainingCount,
+        questionPanel: this.questionPanel,
       });
       this.drawFrameOverlay(ctx, logicalWidth, logicalHeight);
     }
