@@ -1,3 +1,8 @@
+## Project Overview
+
+AI Robot Lab is a 2D educational game built using HTML, CSS, and JavaScript.
+
+Players control a robot and answer AI-related questions through interactive terminals.
 # G0396 AI Robot Lab
 
 A responsive 2D HTML5 Canvas game project built with HTML5, CSS3, and modular JavaScript.
