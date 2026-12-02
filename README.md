@@ -1,3 +1,10 @@
+## Project Structure
+
+- index.html – Main game page
+- game.js – Game controller
+- js/ – Game modules
+- styles/ – Game styling
+- assets/ – Game resources
 ## Installation
 
 1. Clone the GitHub repository.
