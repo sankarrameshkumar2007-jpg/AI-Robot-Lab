@@ -47,6 +47,7 @@
       this.labProps = [];
       this.questionStations = [];
       this.score = 0;
+      this.isPaused = false;
 
       // Modular UI & visual subsystems
       this.soundManager = new AIRobotLab.SoundManager();
@@ -178,6 +179,10 @@
               sharedSceneHandler.onPointerLeave();
             },
             onKeyDown: (key, event) => {
+              if (key === "Escape") {
+                this.isPaused = !this.isPaused;
+                return true;
+              }
               if (this.questionPanel.isOpen) {
                 if (key === "m" || key === "M") {
                   this.soundManager.toggle();
@@ -325,6 +330,7 @@
      */
     update(dt) {
       this.labBackground.update(dt);
+      if (this.isPaused) return;
       this.menuController.update(dt);
 
       if (this.state === GAME_STATES.PLAYING && this.player) {
@@ -372,6 +378,18 @@
         questionPanel: this.questionPanel,
       });
       this.drawFrameOverlay(ctx, logicalWidth, logicalHeight);
+      if (this.isPaused) {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+        ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+
+        ctx.fillStyle = "#00ffff";
+        ctx.font = "bold 48px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("GAME PAUSED", logicalWidth / 2, logicalHeight / 2);
+
+        ctx.font = "22px Arial";
+        ctx.fillText("Press ESC to Resume", logicalWidth / 2, logicalHeight / 2 + 50);
+      }
     }
 
     drawBackground(ctx, width, height) {
